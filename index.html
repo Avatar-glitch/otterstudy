@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyPulse — OtterStudy &amp; Admin Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+    <style>
+        /* =====================================================================
+           PART 1: CSS STYLES & DESIGN TOKENS
+           ===================================================================== */
+
+        /* Default Theme: Cozy Cafe */
+        :root {
+            --bg-primary: #FAF7F2;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #F2ECE1;
+            --text-primary: #2D2620;
+            --text-secondary: #6E6259;
+            --accent-primary: #D97736;
+            --accent-hover: #C06224;
+            --accent-soft: #FBECE1;
+            --border-color: #E6DDD0;
+            --ring-track: #E6DDD0;
+            --shadow-color: rgba(45, 38, 32, 0.06);
+        }
+
+        /* Theme: Botanical River (Unlocks at Level 2) */
+        [data-theme="forest"] {
+            --bg-primary: #F1F6F3;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #E2EDE6;
+            --text-primary: #1B3022;
+            --text-secondary: #4D6B57;
+            --accent-primary: #2E7D52;
+            --accent-hover: #21613E;
+            --accent-soft: #DCF0E4;
+            --border-color: #CFE0D5;
+            --ring-track: #CFE0D5;
+            --shadow-color: rgba(27, 48, 34, 0.06);
+        }
+
+        /* Theme: Midnight Neon (Unlocks at Level 3) */
+        [data-theme="midnight"] {
+            --bg-primary: #0F111A;
+            --bg-secondary: #181B28;
+            --bg-tertiary: #222638;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --accent-primary: #8B5CF6;
+            --accent-hover: #7C3AED;
+            --accent-soft: rgba(139, 92, 246, 0.18);
+            --border-color: #2A2F45;
+            --ring-track: #2A2F45;
+            --shadow-color: rgba(0, 0, 0, 0.35);
+        }
+
+        /* Theme: Minimalist Paper (Unlocks at Level 4) */
+        [data-theme="paper"] {
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --accent-primary: #0284C7;
+            --accent-hover: #0369A1;
+            --accent-soft: #E0F2FE;
+            --border-color: #E2E8F0;
+            --ring-track: #E2E8F0;
+            --shadow-color: rgba(15, 23, 42, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .card-surface {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px -5px var(--shadow-color);
+            transition: background-color 0.4s ease, border-color 0.4s ease, transform 0.2s ease;
+        }
+
+        .sub-surface {
+            background-color: var(--bg-tertiary);
+            transition: background-color 0.4s ease;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-primary);
+            color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+        .btn-accent:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+        .btn-accent:active {
+            transform: translateY(0px);
+        }
+
+        .accent-text {
+            color: var(--accent-primary);
+        }
+
+        .accent-soft-bg {
+            background-color: var(--accent-soft);
+            color: var(--accent-primary);
+        }
+
+        /* Breathing Circle Animation */
+        .breathing-circle {
+            transition: transform 4s ease-in-out, background-color 1s ease;
+        }
+
+        /* Otter Companion Float & Bob Animation */
+        @keyframes otterBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1.5deg); }
+        }
+        .animate-otter {
+            animation: otterBob 3.2s ease-in-out infinite;
+        }
+
+        /* Disc Spin When Playing Music */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 6s linear infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 9999px;
+        }
+
+        /* Task Checkbox Micro-Interaction */
+        @keyframes popCheck {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popCheck 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Shake Animation for Invalid PIN or Login */
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shakeError 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-200 selection:text-orange-900">
+
+    <!-- =====================================================================
+         PART 2: HTML STRUCTURE (NAVIGATION, DASHBOARD, GATES & ADMIN MODAL)
+         ===================================================================== -->
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand Logo & Signed-In User Badge -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center shadow-sm text-lg">
+                    &#129446;
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">OtterStudy</h1>
+                        <span id="active-user-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold sub-surface border border-[var(--border-color)] text-[var(--text-secondary)]">
+                            @guest
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-[var(--text-secondary)] font-medium mt-0.5">Raise Your Study Otter</p>
+                </div>
+            </div>
+
+            <!-- Tiny Compact Pomodoro Timer Pill -->
+            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl sub-surface border border-[var(--border-color)] shadow-xs">
+                <select id="tiny-mode-select" onchange="setTimerMode(this.value)" class="bg-transparent text-[11px] font-bold text-[var(--text-secondary)] focus:outline-none cursor-pointer pr-1" title="Timer Mode">
+                    <option value="focus">Focus 25m</option>
+                    <option value="short">Break 5m</option>
+                    <option value="long">Long 15m</option>
+                    <option value="custom">Custom</option>
+                </select>
+                <span id="timer-display" class="font-mono font-extrabold text-sm sm:text-base accent-text px-1.5 tabular-nums">25:00</span>
+                <button id="start-pause-btn" onclick="toggleTimer()" class="px-2.5 py-1 rounded-xl btn-accent text-xs font-bold flex items-center gap-1 cursor-pointer" title="Start or Pause Focus Timer">
+                    <i id="start-pause-icon" data-lucide="play" class="w-3 h-3 fill-current"></i>
+                    <span id="start-pause-text">Start</span>
+                </button>
+                <button onclick="resetTimer()" class="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer" title="Reset Timer">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="completeSessionEarly()" class="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition cursor-pointer" title="Fast-Forward & Claim Otter XP (+250 XP)">
+                    <i data-lucide="fast-forward" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="toggleCustomTimePanel()" class="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer" title="Set Custom Minutes">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+
+            <!-- Stats & Quick Actions -->
+            <div class="flex items-center gap-2">
+                <!-- Streak Badge -->
+                <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full sub-surface border border-[var(--border-color)]" title="Consecutive days studied">
+                    <span class="text-sm">&#128293;</span>
+                    <span id="streak-count" class="text-xs sm:text-sm font-bold">0</span>
+                </div>
+
+                <!-- Total Minutes Badge -->
+                <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full sub-surface border border-[var(--border-color)]" title="Total minutes focused">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 accent-text"></i>
+                    <span id="total-minutes" class="text-xs sm:text-sm font-bold">0</span>
+                    <span class="text-[11px] text-[var(--text-secondary)]">m</span>
+                </div>
+
+                <!-- Quick Music On/Off Toggle in Header -->
+                <button id="header-music-btn" onclick="togglePlaylistMusic()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full sub-surface border border-[var(--border-color)] text-xs font-semibold hover:border-[var(--accent-primary)] transition cursor-pointer" title="Turn Study Playlist Music On or Off">
+                    <i id="header-music-icon" data-lucide="music" class="w-3.5 h-3.5 accent-text"></i>
+                    <span id="header-music-label" class="hidden md:inline">Music: Off</span>
+                </button>
+
+                <!-- Feeling Overwhelmed Button -->
+                <button onclick="openBreathingModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-full accent-soft-bg font-semibold text-xs hover:opacity-90 transition cursor-pointer" title="1-Minute Breathing Reset">
+                    <i data-lucide="wind" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Breathe</span>
+                </button>
+
+                <!-- Admin Moderation Trigger (Hidden by default; ONLY shown when @peanutbutterlvr is signed in) -->
+                <button onclick="openAdminPanel()" id="admin-nav-btn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-white border border-slate-700 font-bold text-xs hover:bg-slate-800 transition cursor-pointer shadow-xs" title="Open Admin Moderation Console">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-400"></i>
+                    <span>Admin Console</span>
+                    <span id="admin-ban-count-pill" class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+                </button>
+
+                <!-- Sign Out / Switch Account Button -->
+                <button onclick="signOutAccount()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full sub-surface border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-semibold text-xs transition cursor-pointer" title="Sign Out">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Sign Out</span>
+                </button>
+
+                <!-- Re-Lock Site Gate Button -->
+                <button onclick="lockSiteGate()" class="p-1.5 rounded-full sub-surface border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-rose-500 transition cursor-pointer" title="Lock Site Gate">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Compact Custom Duration Drawer (Hidden by default) -->
+        <div id="custom-time-panel" class="hidden border-t border-[var(--border-color)] bg-[var(--bg-tertiary)] px-4 py-2">
+            <div class="max-w-6xl mx-auto flex items-center justify-center gap-3">
+                <label for="custom-minutes-input" class="text-xs font-semibold text-[var(--text-secondary)]">Custom Focus Minutes:</label>
+                <input type="number" id="custom-minutes-input" min="1" max="180" value="45" class="w-20 px-2.5 py-1 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]">
+                <button onclick="applyCustomMinutes()" class="px-3 py-1 rounded-xl btn-accent text-xs font-semibold cursor-pointer">
+                    Apply
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left / Primary Column: Pet Otter Sanctuary, Mini-Game & Study Playlist (7 cols on desktop) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- MAIN HERO CARD: Pet Otter Companion & Leveling Sanctuary -->
+            <div class="card-surface rounded-3xl p-6 sm:p-7 flex flex-col gap-5 relative overflow-hidden">
+                <!-- Header Row: Otter Level, Stage & XP -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="level-badge" class="px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider btn-accent">
+                                Level 1
+                            </span>
+                            <span id="otter-stage-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold accent-soft-bg">
+                                Baby River Pup
+                            </span>
+                        </div>
+                        <h2 id="rank-title" class="text-2xl font-extrabold mt-1.5">Pip the Study Otter</h2>
+                    </div>
+
+                    <div class="text-right">
+                        <span id="xp-text" class="text-sm font-extrabold accent-text">0 / 250 XP</span>
+                        <p id="timer-status-badge" class="text-[11px] font-semibold text-[var(--text-secondary)] mt-0.5">
+                            Study or play to level up!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- XP Progress Bar -->
+                <div>
+                    <div class="w-full h-3.5 rounded-full sub-surface overflow-hidden p-0.5 border border-[var(--border-color)]">
+                        <div id="xp-progress-bar" class="h-full rounded-full btn-accent transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-[var(--text-secondary)] mt-1.5 font-medium">
+                        <span>+10 XP / min focused</span>
+                        <span>+25 XP / goal done</span>
+                        <span>+5 XP / game catch</span>
+                    </div>
+                </div>
+
+                <!-- Otter Habitat & Looping Wisdom Speech Bubble -->
+                <div class="rounded-3xl sub-surface border border-[var(--border-color)] p-5 flex flex-col sm:flex-row items-center gap-5 relative">
+                    <!-- Custom Animated SVG Pet Otter Avatar -->
+                    <div class="flex flex-col items-center shrink-0">
+                        <div id="companion-avatar" class="w-32 h-32 rounded-3xl bg-[var(--bg-secondary)] border-2 border-[var(--accent-primary)] flex items-center justify-center shadow-md animate-otter relative">
+                            <!-- Cute SVG Otter (Updates accessories as it levels up!) -->
+                            <svg id="otter-svg" viewBox="0 0 140 140" class="w-28 h-28">
+                                <!-- Water Ripple -->
+                                <ellipse cx="70" cy="122" rx="48" ry="10" fill="var(--accent-soft)" />
+                                <!-- Tail -->
+                                <path d="M98 102 Q126 98 122 114 Q114 122 92 114 Z" fill="#7C5233" />
+                                <!-- Body -->
+                                <ellipse cx="70" cy="95" rx="32" ry="27" fill="#8D5E3C" />
+                                <!-- Belly Patch -->
+                                <ellipse cx="70" cy="97" rx="20" ry="18" fill="#DFC3A6" />
+                                <!-- Ears -->
+                                <circle cx="43" cy="44" r="9" fill="#6E472B" />
+                                <circle cx="97" cy="44" r="9" fill="#6E472B" />
+                                <!-- Head -->
+                                <ellipse cx="70" cy="56" rx="31" ry="25" fill="#8D5E3C" />
+                                <!-- Cream Face Mask -->
+                                <ellipse cx="70" cy="61" rx="23" ry="17" fill="#EBD5BE" />
+                                <!-- Eyes -->
+                                <circle cx="58" cy="54" r="4" fill="#1E1814" />
+                                <circle cx="82" cy="54" r="4" fill="#1E1814" />
+                                <circle cx="59.5" cy="52.5" r="1.4" fill="#FFFFFF" />
+                                <circle cx="83.5" cy="52.5" r="1.4" fill="#FFFFFF" />
+                                <!-- Nose -->
+                                <ellipse cx="70" cy="61" rx="5.5" ry="3.8" fill="#2D221B" />
+                                <!-- Smile & Whiskers -->
+                                <path d="M64 67 Q70 72 76 67" stroke="#2D221B" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                                <line x1="40" y1="62" x2="52" y2="63" stroke="#6E472B" stroke-width="1.5" stroke-linecap="round" />
+                                <line x1="88" y1="63" x2="100" y2="62" stroke="#6E472B" stroke-width="1.5" stroke-linecap="round" />
+                                <!-- Paws holding Favorite Study Shell -->
+                                <circle cx="55" cy="94" r="7" fill="#7C5233" />
+                                <circle cx="85" cy="94" r="7" fill="#7C5233" />
+                                <path d="M61 93 Q70 83 79 93 Q75 103 65 103 Z" fill="#F59E0B" />
+                                <!-- Level 2+ Accessory: Scholar Scarf -->
+                                <path id="otter-scarf" class="hidden" d="M46 76 Q70 84 94 76 L92 84 Q70 91 48 84 Z" fill="var(--accent-primary)" />
+                                <!-- Level 3+ Accessory: Graduation / Study Cap -->
+                                <g id="otter-cap" class="hidden">
+                                    <polygon points="70,18 42,29 70,39 98,29" fill="#1E293B" />
+                                    <rect x="56" y="32" width="28" height="7" rx="2" fill="#334155" />
+                                    <line x1="94" y1="30" x2="98" y2="43" stroke="#F59E0B" stroke-width="2" />
+                                </g>
+                                <!-- Level 4 Accessory: Golden Aura Crown -->
+                                <polygon id="otter-crown" class="hidden" points="54,32 59,19 70,28 81,19 86,32" fill="#FBBF24" stroke="#D97706" stroke-width="1.5" />
+                            </svg>
+                        </div>
+                        <button onclick="petOtter()" class="mt-2.5 px-3 py-1 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-xs font-bold hover:border-[var(--accent-primary)] transition cursor-pointer flex items-center gap-1">
+                            <span>&#129505;</span>
+                            <span>Pet Otter</span>
+                        </button>
+                    </div>
+
+                    <!-- Repeating Otter Wisdom Speech Bubble -->
+                    <div class="flex-1 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 relative shadow-xs">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider accent-text flex items-center gap-1">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                <span>Otter's Repeating Wisdom</span>
+                            </span>
+                            <button onclick="nextQuote()" class="text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--accent-primary)] flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                                <span>Next Quote</span>
+                            </button>
+                        </div>
+                        <p id="quote-text" class="text-sm sm:text-base font-medium leading-relaxed italic">
+                            "Life happens wherever you are, whether you make it or not."
+                        </p>
+                        <p id="quote-author" class="text-xs font-bold text-[var(--text-secondary)] mt-2">
+                            — Uncle Iroh
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SMALL AVATAR MINI-GAME: Otter River Catch! -->
+                <div class="rounded-3xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-base">&#127918;</span>
+                            <div>
+                                <h3 class="text-sm font-extrabold leading-tight">Otter River Catch (Mini-Game)</h3>
+                                <p class="text-[11px] text-[var(--text-secondary)]">Move Pip with Arrow Keys, A/D, or Click/Tap to catch fish &amp; clams (+5 XP)!</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-xl sub-surface text-xs font-extrabold">
+                                Score: <span id="otter-game-score" class="accent-text">0</span>
+                            </span>
+                            <button id="otter-game-btn" onclick="toggleOtterGame()" class="px-3.5 py-1.5 rounded-xl btn-accent text-xs font-bold cursor-pointer">
+                                Play Mini-Game
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Canvas Arena -->
+                    <div class="relative w-full h-44 rounded-2xl overflow-hidden border border-[var(--border-color)] bg-sky-100/70">
+                        <canvas id="otter-game-canvas" class="w-full h-full block cursor-pointer"></canvas>
+                        <div id="otter-game-overlay" class="absolute inset-0 bg-black/35 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4 text-center">
+                            <p class="text-sm font-extrabold">Take a quick study break with Pip!</p>
+                            <p class="text-xs opacity-90 mt-0.5 mb-3">Catch golden clams &amp; fish to earn bonus Otter XP.</p>
+                            <button onclick="toggleOtterGame()" class="px-4 py-2 rounded-xl btn-accent text-xs font-bold shadow-md cursor-pointer">
+                                Start River Catch
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Looping Study Playlist ("Step List") Card -->
+            <div class="card-surface rounded-3xl p-6 flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl accent-soft-bg flex items-center justify-center shrink-0">
+                            <i data-lucide="disc-3" id="playlist-disc-icon" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-lg font-extrabold leading-tight">Study Step List</h2>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider accent-soft-bg flex items-center gap-1">
+                                    <i data-lucide="repeat" class="w-3 h-3"></i>
+                                    <span>Looping</span>
+                                </span>
+                            </div>
+                            <p id="playlist-now-playing" class="text-xs text-[var(--text-secondary)] mt-0.5">
+                                Ready: Step 1 • River Lo-Fi Drift — Otter Beats
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Prominent Music ON / OFF Button -->
+                    <button id="playlist-power-btn" onclick="togglePlaylistMusic()" class="px-4 py-2 rounded-xl btn-accent font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer">
+                        <i id="playlist-power-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+                        <span id="playlist-power-text">Turn Music On</span>
+                    </button>
+                </div>
+
+                <!-- Transport & Progress Bar -->
+                <div class="p-3.5 rounded-2xl sub-surface border border-[var(--border-color)] flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="prevTrack()" class="p-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer" title="Previous Track">
+                                <i data-lucide="skip-back" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="togglePlaylistMusic()" id="playlist-playpause-mini" class="px-3.5 py-2 rounded-xl btn-accent text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                <i id="playlist-mini-icon" data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                                <span id="playlist-mini-text">Play Loop</span>
+                            </button>
+                            <button onclick="nextTrack()" class="p-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer" title="Next Track">
+                                <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Music Volume Control -->
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="music-2" class="w-3.5 h-3.5 text-[var(--text-secondary)]"></i>
+                            <input type="range" id="playlist-volume" min="0" max="100" value="70" oninput="updatePlaylistVolume(this.value)" class="w-20 sm:w-24 accent-[var(--accent-primary)] cursor-pointer" title="Playlist Volume">
+                        </div>
+                    </div>
+
+                    <!-- Track Progress Bar & Timer -->
+                    <div class="flex items-center gap-2.5">
+                        <span id="track-current-time" class="text-[11px] font-mono font-semibold text-[var(--text-secondary)] w-9 text-right">0:00</span>
+                        <div onclick="seekTrack(event)" class="flex-1 h-2 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] overflow-hidden cursor-pointer relative" title="Click to seek">
+                            <div id="track-progress-fill" class="h-full btn-accent transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                        <span id="track-total-time" class="text-[11px] font-mono font-semibold text-[var(--text-secondary)] w-9">3:20</span>
+                    </div>
+
+                    <div id="playlist-engine-note" class="text-[11px] text-[var(--text-secondary)] flex items-center justify-between">
+                        <span>Auto-advances Step 1 → Step 2 → Step 3 → Step 1</span>
+                        <span id="audio-source-badge" class="font-semibold accent-text">Web Synth Chords Ready</span>
+                    </div>
+                </div>
+
+                <!-- 3-Step Playlist Queue -->
+                <div id="playlist-steps" class="flex flex-col gap-2">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Study Goals, Themes & Ambient Audio (5 cols on desktop) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+
+            <!-- Interactive Study Task Checklist Card -->
+            <div class="card-surface rounded-3xl p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold">Study Goals</h2>
+                        <p class="text-xs text-[var(--text-secondary)]">Complete goals to feed Pip +25 XP</p>
+                    </div>
+                    <span id="task-progress-pill" class="px-3 py-1 rounded-full text-xs font-bold accent-soft-bg">
+                        0 / 0 Done
+                    </span>
+                </div>
+
+                <!-- Add New Task Form -->
+                <form onsubmit="addTask(event)" class="flex flex-col gap-2.5 mb-4">
+                    <div class="flex gap-2">
+                        <input type="text" id="new-task-input" placeholder="e.g., Summarize Chapter 4 notes..." required
+                            class="flex-1 px-3.5 py-2.5 rounded-xl sub-surface border border-[var(--border-color)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl btn-accent font-semibold text-sm flex items-center gap-1 cursor-pointer shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Add</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-medium text-[var(--text-secondary)]">Priority:</span>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="task-priority" value="High" class="peer sr-only">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--border-color)] peer-checked:bg-rose-500/15 peer-checked:text-rose-600 peer-checked:border-rose-500 transition inline-block">High</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="task-priority" value="Medium" checked class="peer sr-only">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--border-color)] peer-checked:bg-amber-500/15 peer-checked:text-amber-600 peer-checked:border-amber-500 transition inline-block">Medium</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="task-priority" value="Low" class="peer sr-only">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--border-color)] peer-checked:bg-emerald-500/15 peer-checked:text-emerald-600 peer-checked:border-emerald-500 transition inline-block">Low</span>
+                        </label>
+                    </div>
+                </form>
+
+                <!-- Task List Container -->
+                <div id="task-list" class="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1">
+                    <!-- Tasks rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Unlockable Habitat Themes & Ambient Soundscapes Card -->
+            <div class="card-surface rounded-3xl p-6 flex flex-col gap-5">
+                <!-- Unlockable Aesthetic Themes -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Otter Habitat Themes</span>
+                        <span class="text-[11px] text-[var(--text-secondary)]">Level up Pip to unlock</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2" id="theme-selector-grid">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Web Audio Ambient Soundscape Mixer -->
+                <div class="pt-4 border-t border-[var(--border-color)]">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="headphones" class="w-4 h-4 accent-text"></i>
+                            <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Ambient River &amp; Focus Audio</span>
+                        </div>
+                        <input type="range" id="ambient-volume" min="0" max="1" step="0.05" value="0.4" oninput="updateAmbientVolume(this.value)" class="w-20 accent-[var(--accent-primary)] cursor-pointer" title="Ambient Volume">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="toggleSoundscape('none')" id="sound-none" class="sound-btn py-2 px-3 rounded-xl border border-[var(--accent-primary)] accent-soft-bg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="volume-x" class="w-3.5 h-3.5"></i>
+                            <span>Silent</span>
+                        </button>
+                        <button onclick="toggleSoundscape('rain')" id="sound-rain" class="sound-btn py-2 px-3 rounded-xl border border-[var(--border-color)] sub-surface text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition hover:border-[var(--accent-primary)]">
+                            <i data-lucide="cloud-rain" class="w-3.5 h-3.5"></i>
+                            <span>Lo-Fi Rain</span>
+                        </button>
+                        <button onclick="toggleSoundscape('brown')" id="sound-brown" class="sound-btn py-2 px-3 rounded-xl border border-[var(--border-color)] sub-surface text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition hover:border-[var(--accent-primary)]">
+                            <i data-lucide="waves" class="w-3.5 h-3.5"></i>
+                            <span>River Noise</span>
+                        </button>
+                        <button onclick="toggleSoundscape('cafe')" id="sound-cafe" class="sound-btn py-2 px-3 rounded-xl border border-[var(--border-color)] sub-surface text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition hover:border-[var(--accent-primary)]">
+                            <i data-lucide="coffee" class="w-3.5 h-3.5"></i>
+                            <span>Cozy Cafe</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 1-Minute Guided Box-Breathing Modal -->
+    <div id="breathing-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="card-surface rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative shadow-2xl">
+            <button onclick="closeBreathingModal()" class="absolute top-4 right-4 p-2 rounded-full sub-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <span class="px-3 py-1 rounded-full text-xs font-bold accent-soft-bg uppercase tracking-wider">60-Second Reset</span>
+            <h3 class="text-2xl font-extrabold mt-3">Box Breathing</h3>
+            <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+                Calm your nervous system and reset your focus in four simple steps.
+            </p>
+
+            <!-- Animated Breathing Orb -->
+            <div class="my-10 relative flex items-center justify-center h-44">
+                <div id="breathing-orb" class="breathing-circle w-28 h-28 rounded-full accent-soft-bg border-4 border-[var(--accent-primary)] flex items-center justify-center shadow-lg">
+                    <span id="breathing-phase-text" class="font-heading font-extrabold text-sm accent-text px-2">Ready</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)] px-4 mb-5">
+                <span>Time Remaining: <strong id="breathing-timer" class="text-[var(--text-primary)]">60s</strong></span>
+                <span>4s In • 4s Hold • 4s Out • 4s Hold</span>
+            </div>
+
+            <button id="breathing-start-btn" onclick="startBreathingExercise()" class="w-full py-3 rounded-2xl btn-accent font-bold text-sm cursor-pointer">
+                Begin 1-Minute Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- STEP 1: SITE ACCESS GATE (PIN REQUIRED BEFORE VIEWING SITE) -->
+    <div id="site-gate-overlay" class="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/95 backdrop-blur-xl p-4">
+        <div id="site-gate-card" class="bg-slate-900 border border-slate-700/80 text-slate-100 rounded-3xl max-w-sm w-full p-7 sm:p-8 shadow-2xl text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner">
+                &#129446;
+            </div>
+
+            <span class="px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                Private Study Hub
+            </span>
+            <h2 class="text-2xl font-extrabold mt-2.5 text-white">OtterStudy Access</h2>
+            <p class="text-xs text-slate-400 mt-1">
+                Enter the 4-digit Site Access PIN to continue.
+            </p>
+
+            <form onsubmit="handleSiteGateSubmit(event)" class="mt-6 flex flex-col gap-3.5">
+                <div>
+                    <input type="password" id="site-gate-pin-input" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" required
+                        class="w-full px-4 py-3.5 rounded-2xl bg-slate-950 border border-slate-700 text-center font-mono text-2xl tracking-[0.45em] text-white placeholder-slate-600 focus:outline-none focus:border-amber-500 transition">
+                    <p id="site-gate-error" class="text-xs text-rose-400 font-semibold mt-2 hidden">
+                        Incorrect Site Access PIN. Please try again.
+                    </p>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-sm tracking-wide transition cursor-pointer shadow-lg shadow-amber-950/40">
+                    Unlock Hub
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- STEP 2: MANDATORY ACCOUNT GATE (USERNAME + PIN ONLY, NO EMAIL) -->
+    <div id="auth-gate-overlay" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-950/90 backdrop-blur-lg p-4">
+        <div id="auth-gate-card" class="bg-slate-900 border border-slate-700/80 text-slate-100 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-xl">
+                        &#129446;
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white leading-tight">OtterStudy Account</h2>
+                        <p class="text-[11px] text-slate-400">Username &amp; PIN required • No email needed</p>
+                    </div>
+                </div>
+                <button onclick="lockSiteGate()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer" title="Lock Site Gate">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Mode Switcher Tabs -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-slate-800 mb-5">
+                <button type="button" id="tab-signin-btn" onclick="switchAuthTab('signin')" class="py-2 rounded-xl text-xs font-extrabold transition cursor-pointer bg-amber-600 text-white">
+                    Sign In
+                </button>
+                <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-400 hover:text-white">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Sign In Form -->
+            <form id="signin-form" onsubmit="handleSignInSubmit(event)" class="flex flex-col gap-3.5">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Username</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-sm">@</span>
+                        <input type="text" id="signin-username-input" placeholder="your_username" autocomplete="username" required
+                            class="w-full pl-8 pr-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">PIN / Passcode</label>
+                    <div class="relative">
+                        <input type="password" id="signin-pin-input" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="current-password" required
+                            class="w-full px-4 py-3 pr-11 rounded-2xl bg-slate-950 border border-slate-700 text-sm font-mono tracking-widest text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                        <button type="button" onclick="togglePinVisibility('signin-pin-input', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer" title="Show/Hide PIN">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="signin-error-msg" class="text-xs text-rose-400 font-semibold hidden"></p>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-sm transition cursor-pointer shadow-lg shadow-amber-950/40 mt-1">
+                    Enter Study Hub
+                </button>
+            </form>
+
+            <!-- Create Account Form (Username + Numeric PIN only, NO Email) -->
+            <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="hidden flex-col gap-3.5">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Choose a Username</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-sm">@</span>
+                        <input type="text" id="register-username-input" minlength="3" maxlength="20" placeholder="study_otter99" autocomplete="off" required
+                            class="w-full pl-8 pr-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">3–20 letters, numbers, or underscores. No email required.</p>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Create Numeric PIN (4–6 Digits)</label>
+                    <div class="relative">
+                        <input type="password" id="register-pin-input" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" placeholder="4 to 6 digits" autocomplete="new-password" required
+                            class="w-full px-4 py-3 pr-11 rounded-2xl bg-slate-950 border border-slate-700 text-sm font-mono tracking-widest text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                        <button type="button" onclick="togglePinVisibility('register-pin-input', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer" title="Show/Hide PIN">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="register-error-msg" class="text-xs text-rose-400 font-semibold hidden"></p>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition cursor-pointer shadow-lg shadow-emerald-950/40 mt-1">
+                    Create Account &amp; Start
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN MODERATION CONSOLE (ONLY ACCESSIBLE BY @peanutbutterlvr) -->
+    <div id="admin-panel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 text-slate-100 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+            
+            <!-- Top Admin Header Bar -->
+            <div class="px-5 sm:px-7 py-4 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-600 flex items-center justify-center text-white shadow-md">
+                        <i data-lucide="shield-ban" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Hub Admin &amp; Ban Control</h2>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                Moderator Session
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400">Ban or unban student accounts, manage hub access, and review audit logs.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="closeAdminPanel()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white cursor-pointer transition" title="Close Console">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Admin Body -->
+            <div class="p-5 sm:p-7 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Column: Quick Ban Form + Moderation Audit Log (5 Cols) -->
+                <div class="lg:col-span-5 flex flex-col gap-5">
+                    
+                    <!-- Quick Ban Enforcement Card -->
+                    <div class="p-5 rounded-2xl bg-slate-950/90 border border-rose-500/30 flex flex-col gap-3.5">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="user-x" class="w-4 h-4 text-rose-400"></i>
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-300">Ban a User</h3>
+                        </div>
+
+                        <form onsubmit="handleQuickBanSubmit(event)" class="flex flex-col gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Select Registered User</label>
+                                <select id="ban-user-select" onchange="if(this.value) document.getElementById('ban-username-input').value = this.value"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 focus:outline-none focus:border-rose-500 mb-2">
+                                    <option value="">-- Choose from directory or type below --</option>
+                                </select>
+
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Username</label>
+                                <input type="text" id="ban-username-input" placeholder="e.g. @alex_reads" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Duration</label>
+                                    <select id="ban-duration-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:border-rose-500">
+                                        <option value="Permanent">Permanent</option>
+                                        <option value="10 Minutes">10 Minutes</option>
+                                        <option value="1 Hour">1 Hour</option>
+                                        <option value="24 Hours">24 Hours</option>
+                                        <option value="7 Days">7 Days</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Reason Preset</label>
+                                    <select onchange="if(this.value) document.getElementById('ban-reason-input').value = this.value" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300 focus:outline-none focus:border-rose-500">
+                                        <option value="">Custom Reason...</option>
+                                        <option value="Disruptive Behavior">Disruptive Behavior</option>
+                                        <option value="Spamming">Spamming</option>
+                                        <option value="Rule Violation">Rule Violation</option>
+                                        <option value="Cheating XP">Cheating XP</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Ban Reason (Shown on Lockout Screen)</label>
+                                <input type="text" id="ban-reason-input" value="Rule Violation" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-rose-500">
+                            </div>
+
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-md">
+                                <i data-lucide="gavel" class="w-4 h-4"></i>
+                                <span>Execute Ban</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Moderation Audit Log -->
+                    <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex-1 flex flex-col">
+                        <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                                <i data-lucide="scroll-text" class="w-3.5 h-3.5 text-amber-400"></i>
+                                <span>Moderation Audit Log</span>
+                            </span>
+                            <button onclick="clearAuditLog()" class="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer">Clear</button>
+                        </div>
+                        <div id="admin-audit-log" class="p-3 flex flex-col gap-1.5 max-h-48 overflow-y-auto text-xs font-mono">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: User Directory & Ban Controls (7 Cols) -->
+                <div class="lg:col-span-7 flex flex-col gap-5">
+                    
+                    <!-- Summary Metrics Strip -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase">Registered Users</span>
+                            <p id="stat-total-users" class="text-2xl font-extrabold text-white mt-0.5">3</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border border-emerald-500/25">
+                            <span class="text-[11px] font-bold text-emerald-400 uppercase">Active Allowed</span>
+                            <p id="stat-active-users" class="text-2xl font-extrabold text-emerald-300 mt-0.5">3</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border border-rose-500/30">
+                            <span class="text-[11px] font-bold text-rose-400 uppercase">Banned Users</span>
+                            <p id="stat-banned-users" class="text-2xl font-extrabold text-rose-400 mt-0.5">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Search & Bulk Actions -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="relative flex-1 min-w-[200px]">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="admin-user-search" oninput="renderAdminRoster()" placeholder="Search registered accounts by username or status..."
+                                class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-slate-500">
+                        </div>
+                        <button onclick="unbanAllUsers()" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                            <span>Unban All</span>
+                        </button>
+                    </div>
+
+                    <!-- Registered User Directory & Ban Controls -->
+                    <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">User Directory &amp; Ban Controls</span>
+                            <span class="text-[11px] text-slate-400">Instant Ban / Unban</span>
+                        </div>
+                        <div id="admin-roster-list" class="divide-y divide-slate-800/80 max-h-96 overflow-y-auto">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULL-SCREEN ACCOUNT SUSPENDED / BANNED LOCKOUT SCREEN -->
+    <div id="ban-lockout-screen" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-950 text-white p-6">
+        <div class="max-w-lg w-full bg-slate-900 border-2 border-rose-500/50 rounded-3xl p-7 sm:p-9 text-center shadow-2xl relative overflow-hidden">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto mb-5">
+                <i data-lucide="ban" class="w-9 h-9"></i>
+            </div>
+
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-rose-600 text-white">
+                Account Suspended / Banned
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 text-white">Access Restricted</h2>
+            <p class="text-sm text-slate-300 mt-2">
+                Your account <strong id="lockout-username" class="text-rose-400 font-mono">@user</strong> has been banned from OtterStudy Hub.
+            </p>
+
+            <div class="mt-6 p-4 rounded-2xl bg-slate-950 border border-slate-800 text-left flex flex-col gap-2 text-xs">
+                <div class="flex justify-between gap-4">
+                    <span class="text-slate-400 font-semibold shrink-0">Ban Reason:</span>
+                    <span id="lockout-reason" class="text-slate-100 font-bold text-right">Rule Violation</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-slate-400 font-semibold shrink-0">Duration:</span>
+                    <span id="lockout-expiry" class="text-rose-400 font-bold">Permanent</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-slate-400 font-semibold shrink-0">Issued At:</span>
+                    <span id="lockout-timestamp" class="text-slate-300 font-mono">—</span>
+                </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-center">
+                <button onclick="signOutFromBanScreen()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-white flex items-center justify-center gap-2 cursor-pointer transition">
+                    <i data-lucide="log-out" class="w-4 h-4 text-rose-400"></i>
+                    <span>Sign Out / Switch Account</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // PART 3: JAVASCRIPT LOGIC (GATES, AUTH, BAN MODERATION & STUDY ENGINE)
+        // =====================================================================
+
+        // ------------------------------------------
+        // 3.1 STATE & GAMIFICATION CONFIGURATION
+        // ------------------------------------------
+        function refreshIcons() {
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        const RANKS = [
+            { level: 1, title: "Pip the Study Otter", stage: "Baby River Pup", minXp: 0 },
+            { level: 2, title: "Scholar Pip", stage: "Scarf Pup", minXp: 250 },
+            { level: 3, title: "Master Otter Pip", stage: "Graduate Otter", minXp: 600 },
+            { level: 4, title: "Grand Sage Pip", stage: "Royal River Sage", minXp: 1200 }
+        ];
+
+        const THEMES = [
+            { id: "cozy", name: "Cozy Cafe", unlockLevel: 1, swatch: "#D97736" },
+            { id: "forest", name: "Botanical River", unlockLevel: 2, swatch: "#2E7D52" },
+            { id: "midnight", name: "Midnight Neon", unlockLevel: 3, swatch: "#8B5CF6" },
+            { id: "paper", name: "Minimalist Paper", unlockLevel: 4, swatch: "#0284C7" }
+        ];
+
+        const QUOTES = [
+            { text: "Life happens wherever you are, whether you make it or not.", author: "Uncle Iroh" },
+            { text: "Pride is not the opposite of shame, but its source.", author: "Uncle Iroh" },
+            { text: "Small pebbles build the strongest river dam—one focused minute at a time.", author: "Pip the Otter" },
+            { text: "You don't have to finish the whole mountain today, just take the next calm step.", author: "Study River Proverb" },
+            { text: "Rest is part of the rhythm. Float on your back when the current gets fast.", author: "Pip the Otter" }
+        ];
+
+        const PLAYLIST_TRACKS = [
+            { step: "Step 1", title: "River Lo-Fi Drift", artist: "Otter Beats", durationSec: 200, chords: [[261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00]] },
+            { step: "Step 2", title: "Warm Lantern Notes", artist: "Cozy Desk", durationSec: 185, chords: [[174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 293.66, 349.23]] },
+            { step: "Step 3", title: "Midnight Pebble Rain", artist: "Quiet Stream", durationSec: 215, chords: [[293.66, 349.23, 440.00, 523.25], [261.63, 329.63, 392.00, 493.88]] }
+        ];
+
+        // Encoded Gate & Exclusive Admin Credentials
+        const SITE_GATE_CODES = [49, 50, 51, 52];
+        const ADMIN_HANDLE_CODES = [112, 101, 97, 110, 117, 116, 98, 117, 116, 116, 101, 114, 108, 118, 114];
+        const ADMIN_SECRET_CODES = [48, 49, 54, 48, 49, 54];
+
+        function decodeCodes(arr) {
+            return String.fromCharCode(...arr);
+        }
+
+        function isAdminUsername(rawName) {
+            const clean = (rawName || "").trim().replace(/^@+/, "").toLowerCase();
+            return clean === decodeCodes(ADMIN_HANDLE_CODES);
+        }
+
+        function checkAdminSecret(rawPin) {
+            return (rawPin || "").trim() === decodeCodes(ADMIN_SECRET_CODES);
+        }
+
+        function checkSiteGatePin(rawPin) {
+            return (rawPin || "").trim() === decodeCodes(SITE_GATE_CODES);
+        }
+
+        function defaultOtterProgress() {
+            return {
+                xp: 0,
+                totalMinutes: 0,
+                streak: 1,
+                theme: "cozy",
+                quoteIndex: 0,
+                gameScore: 0,
+                tasks: [
+                    { id: 1, text: "Review today's main study topic", priority: "High", completed: false },
+                    { id: 2, text: "Complete one 25-minute focus sprint", priority: "Medium", completed: false }
+                ]
+            };
+        }
+
+        // Active User's Study State
+        let appState = defaultOtterProgress();
+
+        // Accounts & Moderation Store (Persisted in localStorage)
+        const HUB_STORAGE_KEY = "otterstudy_hub_moderation_store_v1";
+        let hubStore = {
+            accounts: [
+                {
+                    username: "alex_reads",
+                    pin: "1111",
+                    joinedAt: "Dec 12, 2026",
+                    banned: false,
+                    banReason: "",
+                    banDuration: "",
+                    bannedAt: "",
+                    expiresAt: null,
+                    progress: { ...defaultOtterProgress(), xp: 140, totalMinutes: 35 }
+                },
+                {
+                    username: "maya_studies",
+                    pin: "2222",
+                    joinedAt: "Dec 13, 2026",
+                    banned: false,
+                    banReason: "",
+                    banDuration: "",
+                    bannedAt: "",
+                    expiresAt: null,
+                    progress: { ...defaultOtterProgress(), xp: 320, totalMinutes: 75 }
+                },
+                {
+                    username: "jordan_math",
+                    pin: "3333",
+                    joinedAt: "Dec 14, 2026",
+                    banned: false,
+                    banReason: "",
+                    banDuration: "",
+                    bannedAt: "",
+                    expiresAt: null,
+                    progress: { ...defaultOtterProgress(), xp: 65, totalMinutes: 15 }
+                }
+            ],
+            auditLog: [
+                { time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), msg: "Hub moderation system ready." }
+            ]
+        };
+
+        let adminProfileProgress = { ...defaultOtterProgress(), xp: 1250, totalMinutes: 240 };
+        let currentSessionUser = null; // { username, isAdmin, adminToken }
+        let verifiedAdminSessionToken = null;
+
+        function loadHubStore() {
+            try {
+                const raw = localStorage.getItem(HUB_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.accounts)) {
+                        hubStore.accounts = parsed.accounts;
+                    }
+                    if (parsed && Array.isArray(parsed.auditLog)) {
+                        hubStore.auditLog = parsed.auditLog;
+                    }
+                    if (parsed && parsed.adminProfileProgress) {
+                        adminProfileProgress = parsed.adminProfileProgress;
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not load hub store from localStorage:", e);
+            }
+        }
+
+        function saveHubStore() {
+            try {
+                if (currentSessionUser) {
+                    if (currentSessionUser.isAdmin) {
+                        adminProfileProgress = JSON.parse(JSON.stringify(appState));
+                    } else {
+                        const acct = hubStore.accounts.find(a => a.username.toLowerCase() === currentSessionUser.username.toLowerCase());
+                        if (acct) {
+                            acct.progress = JSON.parse(JSON.stringify(appState));
+                        }
+                    }
+                }
+                localStorage.setItem(HUB_STORAGE_KEY, JSON.stringify({
+                    accounts: hubStore.accounts,
+                    auditLog: hubStore.auditLog,
+                    adminProfileProgress
+                }));
+            } catch (e) {
+                console.warn("Could not save hub store to localStorage:", e);
+            }
+        }
+
+        function addAuditEntry(msg) {
+            const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            hubStore.auditLog.unshift({ time, msg });
+            if (hubStore.auditLog.length > 50) {
+                hubStore.auditLog.length = 50;
+            }
+            saveHubStore();
+            renderAuditLog();
+        }
+
+        function assertExclusiveAdminAccess(actionLabel = "perform admin actions") {
+            const isAuthorized = Boolean(
+                currentSessionUser &&
+                currentSessionUser.isAdmin === true &&
+                isAdminUsername(currentSessionUser.username) &&
+                verifiedAdminSessionToken !== null &&
+                currentSessionUser.adminToken === verifiedAdminSessionToken
+            );
+
+            if (!isAuthorized) {
+                const modal = document.getElementById("admin-panel-modal");
+                if (modal) {
+                    modal.classList.add("hidden");
+                    modal.classList.remove("flex");
+                }
+                showToast(`Access Denied: Only @peanutbutterlvr can ${actionLabel}.`, "danger");
+                return false;
+            }
+            return true;
+        }
+
+        // ------------------------------------------
+        // 3.2 ENTRY GATE & USERNAME + PIN AUTH
+        // ------------------------------------------
+        function normalizeUsername(raw) {
+            return (raw || "").trim().replace(/^@+/, "").replace(/[^a-zA-Z0-9_]/g, "");
+        }
+
+        function triggerShake(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.classList.remove("animate-shake");
+            void el.offsetWidth;
+            el.classList.add("animate-shake");
+        }
+
+        function togglePinVisibility(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            if (btnEl) {
+                btnEl.innerHTML = `<i data-lucide="${isHidden ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+                refreshIcons();
+            }
+        }
+
+        function evaluateEntryGates() {
+            const siteUnlocked = sessionStorage.getItem("otterstudy_site_unlocked") === "true";
+            const siteGate = document.getElementById("site-gate-overlay");
+            const authGate = document.getElementById("auth-gate-overlay");
+
+            if (!siteUnlocked) {
+                siteGate.classList.remove("hidden");
+                siteGate.classList.add("flex");
+                authGate.classList.add("hidden");
+                authGate.classList.remove("flex");
+                setTimeout(() => document.getElementById("site-gate-pin-input")?.focus(), 50);
+                return;
+            }
+
+            siteGate.classList.add("hidden");
+            siteGate.classList.remove("flex");
+
+            // Check session user restoration (Admin requires fresh PIN verification on reload)
+            if (!currentSessionUser) {
+                const savedSession = sessionStorage.getItem("otterstudy_session_user");
+                if (savedSession) {
+                    try {
+                        const parsed = JSON.parse(savedSession);
+                        if (parsed && parsed.username && !isAdminUsername(parsed.username)) {
+                            completeUserLogin(parsed.username, false, true);
+                            return;
+                        }
+                    } catch (e) {}
+                }
+            }
+
+            if (!currentSessionUser) {
+                authGate.classList.remove("hidden");
+                authGate.classList.add("flex");
+                setTimeout(() => document.getElementById("signin-username-input")?.focus(), 50);
+            } else {
+                authGate.classList.add("hidden");
+                authGate.classList.remove("flex");
+                checkCurrentUserBanStatus();
+            }
+        }
+
+        function handleSiteGateSubmit(event) {
+            event.preventDefault();
+            const pinInput = document.getElementById("site-gate-pin-input");
+            const errEl = document.getElementById("site-gate-error");
+
+            if (checkSiteGatePin(pinInput.value)) {
+                errEl.classList.add("hidden");
+                pinInput.value = "";
+                sessionStorage.setItem("otterstudy_site_unlocked", "true");
+                evaluateEntryGates();
+                showToast("Hub unlocked! Sign in or create an account.", "success");
+            } else {
+                errEl.classList.remove("hidden");
+                pinInput.value = "";
+                triggerShake("site-gate-card");
+            }
+        }
+
+        function lockSiteGate() {
+            if (timerRunning) toggleTimer();
+            if (isPlaylistPlaying) togglePlaylistMusic();
+            if (gameActive) toggleOtterGame();
+
+            closeAdminPanel();
+            verifiedAdminSessionToken = null;
+            currentSessionUser = null;
+            sessionStorage.removeItem("otterstudy_session_user");
+            sessionStorage.removeItem("otterstudy_site_unlocked");
+            hideBanLockoutScreen();
+            evaluateEntryGates();
+            showToast("Site locked.", "info");
+        }
+
+        function switchAuthTab(tab) {
+            const signInForm = document.getElementById("signin-form");
+            const registerForm = document.getElementById("register-form");
+            const tabSignIn = document.getElementById("tab-signin-btn");
+            const tabRegister = document.getElementById("tab-register-btn");
+
+            document.getElementById("signin-error-msg").classList.add("hidden");
+            document.getElementById("register-error-msg").classList.add("hidden");
+
+            if (tab === "signin") {
+                signInForm.classList.remove("hidden");
+                signInForm.classList.add("flex");
+                registerForm.classList.add("hidden");
+                registerForm.classList.remove("flex");
+
+                tabSignIn.className = "py-2 rounded-xl text-xs font-extrabold transition cursor-pointer bg-amber-600 text-white";
+                tabRegister.className = "py-2 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-400 hover:text-white";
+            } else {
+                registerForm.classList.remove("hidden");
+                registerForm.classList.add("flex");
+                signInForm.classList.add("hidden");
+                signInForm.classList.remove("flex");
+
+                tabRegister.className = "py-2 rounded-xl text-xs font-extrabold transition cursor-pointer bg-emerald-600 text-white";
+                tabSignIn.className = "py-2 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-400 hover:text-white";
+            }
+        }
+
+        function handleSignInSubmit(event) {
+            event.preventDefault();
+            const rawUsername = document.getElementById("signin-username-input").value;
+            const rawPin = document.getElementById("signin-pin-input").value.trim();
+            const errEl = document.getElementById("signin-error-msg");
+            const cleanUsername = normalizeUsername(rawUsername);
+
+            if (!cleanUsername) {
+                errEl.textContent = "Please enter a valid username.";
+                errEl.classList.remove("hidden");
+                triggerShake("auth-gate-card");
+                return;
+            }
+
+            // Check Admin Account (@peanutbutterlvr)
+            if (isAdminUsername(cleanUsername)) {
+                if (checkAdminSecret(rawPin)) {
+                    errEl.classList.add("hidden");
+                    document.getElementById("signin-username-input").value = "";
+                    document.getElementById("signin-pin-input").value = "";
+                    completeUserLogin(decodeCodes(ADMIN_HANDLE_CODES), true, false);
+                } else {
+                    errEl.textContent = "Invalid credentials for this account.";
+                    errEl.classList.remove("hidden");
+                    document.getElementById("signin-pin-input").value = "";
+                    triggerShake("auth-gate-card");
+                }
+                return;
+            }
+
+            // Check Standard Student Accounts
+            const foundUser = hubStore.accounts.find(u => u.username.toLowerCase() === cleanUsername.toLowerCase());
+            if (!foundUser) {
+                errEl.textContent = "Account not found. Switch to 'Create Account' to register!";
+                errEl.classList.remove("hidden");
+                triggerShake("auth-gate-card");
+                return;
+            }
+
+            if (foundUser.pin !== rawPin) {
+                errEl.textContent = "Incorrect PIN. Please try again.";
+                errEl.classList.remove("hidden");
+                document.getElementById("signin-pin-input").value = "";
+                triggerShake("auth-gate-card");
+                return;
+            }
+
+            errEl.classList.add("hidden");
+            document.getElementById("signin-username-input").value = "";
+            document.getElementById("signin-pin-input").value = "";
+            completeUserLogin(foundUser.username, false, false);
+        }
+
+        function handleRegisterSubmit(event) {
+            event.preventDefault();
+            const rawUsername = document.getElementById("register-username-input").value;
+            const rawPin = document.getElementById("register-pin-input").value.trim();
+            const errEl = document.getElementById("register-error-msg");
+            const cleanUsername = normalizeUsername(rawUsername);
+
+            if (cleanUsername.length < 3 || cleanUsername.length > 20) {
+                errEl.textContent = "Username must be 3–20 letters, numbers, or underscores.";
+                errEl.classList.remove("hidden");
+                triggerShake("auth-gate-card");
+                return;
+            }
+
+            if (!/^[0-9]{4,6}$/.test(rawPin)) {
+                errEl.textContent = "PIN must be 4 to 6 numeric digits.";
+                errEl.classList.remove("hidden");
+                triggerShake("auth-gate-card");
+                return;
+            }
+
+            if (isAdminUsername(cleanUsername)) {
+                errEl.textContent = "That username is reserved. Please pick another.";
+                errEl.classList.remove("hidden");
+                triggerShake("auth-gate-card");
+                return;
+            }
+
+            const exists = hubStore.accounts.some(u => u.username.toLowerCase() === cleanUsername.toLowerCase());
+            if (exists) {
+                errEl.textContent = "Username already taken. Sign in or pick a different username.";
+                errEl.classList.remove("hidden");
+                triggerShake("auth-gate-card");
+                return;
+            }
+
+            const newAccount = {
+                username: cleanUsername,
+                pin: rawPin,
+                joinedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+                banned: false,
+                banReason: "",
+                banDuration: "",
+                bannedAt: "",
+                expiresAt: null,
+                progress: defaultOtterProgress()
+            };
+
+            hubStore.accounts.push(newAccount);
+            addAuditEntry(`New account registered: @${cleanUsername}`);
+
+            errEl.classList.add("hidden");
+            document.getElementById("register-username-input").value = "";
+            document.getElementById("register-pin-input").value = "";
+            completeUserLogin(newAccount.username, false, false);
+        }
+
+        function completeUserLogin(username, isAdmin, isSilentRestore) {
+            const verifiedAdmin = Boolean(isAdmin && isAdminUsername(username));
+            const token = verifiedAdmin ? `adm_${Date.now()}_${Math.random().toString(36).slice(2)}` : null;
+            verifiedAdminSessionToken = token;
+            currentSessionUser = { username, isAdmin: verifiedAdmin, adminToken: token };
+            sessionStorage.setItem("otterstudy_session_user", JSON.stringify({ username, isAdmin: false }));
+
+            // Load user-specific OtterStudy progress
+            if (verifiedAdmin) {
+                appState = { ...defaultOtterProgress(), ...JSON.parse(JSON.stringify(adminProfileProgress)) };
+            } else {
+                const acct = hubStore.accounts.find(a => a.username.toLowerCase() === username.toLowerCase());
+                if (acct && acct.progress) {
+                    appState = { ...defaultOtterProgress(), ...JSON.parse(JSON.stringify(acct.progress)) };
+                } else {
+                    appState = defaultOtterProgress();
+                }
+            }
+
+            // Update Header Badge & Admin Button Visibility (ONLY @peanutbutterlvr sees this)
+            document.getElementById("active-user-badge").textContent = `@${username}`;
+            const adminBtn = document.getElementById("admin-nav-btn");
+            if (verifiedAdmin) {
+                adminBtn.classList.remove("hidden");
+                adminBtn.classList.add("flex");
+            } else {
+                adminBtn.classList.add("hidden");
+                adminBtn.classList.remove("flex");
+                closeAdminPanel();
+            }
+
+            const authGate = document.getElementById("auth-gate-overlay");
+            authGate.classList.add("hidden");
+            authGate.classList.remove("flex");
+
+            applyTheme(appState.theme || "cozy");
+            updateGamificationUI();
+            renderTasks();
+            renderQuote();
+            updateBanCountBadge();
+            checkCurrentUserBanStatus();
+
+            if (!isSilentRestore) {
+                showToast(
+                    verifiedAdmin ? `Welcome back, @${username}! Admin Console unlocked.` : `Welcome to OtterStudy, @${username}!`,
+                    "success"
+                );
+            }
+        }
+
+        function signOutAccount() {
+            if (timerRunning) toggleTimer();
+            if (isPlaylistPlaying) togglePlaylistMusic();
+            if (gameActive) toggleOtterGame();
+
+            saveHubStore();
+            closeAdminPanel();
+            hideBanLockoutScreen();
+            verifiedAdminSessionToken = null;
+            currentSessionUser = null;
+            sessionStorage.removeItem("otterstudy_session_user");
+
+            const adminBtn = document.getElementById("admin-nav-btn");
+            adminBtn.classList.add("hidden");
+            adminBtn.classList.remove("flex");
+
+            document.getElementById("active-user-badge").textContent = "@guest";
+            evaluateEntryGates();
+            showToast("Signed out.", "info");
+        }
+
+        function signOutFromBanScreen() {
+            hideBanLockoutScreen();
+            signOutAccount();
+        }
+
+        // ------------------------------------------
+        // 3.3 ADMIN MODERATION & BAN SYSTEM
+        // ------------------------------------------
+        function updateBanCountBadge() {
+            const bannedCount = hubStore.accounts.filter(u => u.banned).length;
+            const badge = document.getElementById("admin-ban-count-pill");
+            if (badge) {
+                badge.textContent = bannedCount;
+            }
+        }
+
+        function openAdminPanel() {
+            if (!assertExclusiveAdminAccess("open the Admin Console")) {
+                return;
+            }
+            const panel = document.getElementById("admin-panel-modal");
+            panel.classList.remove("hidden");
+            panel.classList.add("flex");
+            renderAdminRoster();
+            renderAuditLog();
+            refreshIcons();
+        }
+
+        function closeAdminPanel() {
+            const panel = document.getElementById("admin-panel-modal");
+            panel.classList.add("hidden");
+            panel.classList.remove("flex");
+        }
+
+        function computeExpiryTimestamp(durationLabel) {
+            const now = Date.now();
+            if (durationLabel === "10 Minutes") return now + 10 * 60 * 1000;
+            if (durationLabel === "1 Hour") return now + 60 * 60 * 1000;
+            if (durationLabel === "24 Hours") return now + 24 * 60 * 60 * 1000;
+            if (durationLabel === "7 Days") return now + 7 * 24 * 60 * 60 * 1000;
+            return null; // Permanent
+        }
+
+        function banUserByName(rawUsername, duration = "Permanent", reason = "Rule Violation") {
+            if (!assertExclusiveAdminAccess("ban users")) {
+                return;
+            }
+
+            const cleanName = normalizeUsername(rawUsername);
+            if (!cleanName) return;
+
+            if (isAdminUsername(cleanName)) {
+                showToast("Cannot ban the primary admin account.", "danger");
+                return;
+            }
+
+            let userObj = hubStore.accounts.find(u => u.username.toLowerCase() === cleanName.toLowerCase());
+            if (!userObj) {
+                // Pre-ban username even before they register
+                userObj = {
+                    username: cleanName,
+                    pin: "0000",
+                    joinedAt: "Pre-Ban Entry",
+                    banned: false,
+                    banReason: "",
+                    banDuration: "",
+                    bannedAt: "",
+                    expiresAt: null,
+                    progress: defaultOtterProgress()
+                };
+                hubStore.accounts.push(userObj);
+            }
+
+            userObj.banned = true;
+            userObj.banReason = (reason || "Rule Violation").trim();
+            userObj.banDuration = duration || "Permanent";
+            userObj.bannedAt = new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+            userObj.expiresAt = computeExpiryTimestamp(userObj.banDuration);
+
+            addAuditEntry(`BANNED @${userObj.username} (${userObj.banDuration}) — ${userObj.banReason}`);
+            updateBanCountBadge();
+            renderAdminRoster();
+            showToast(`Banned @${userObj.username} (${userObj.banDuration}).`, "danger");
+        }
+
+        function unbanUserByName(username) {
+            if (!assertExclusiveAdminAccess("unban users")) {
+                return;
+            }
+
+            const userObj = hubStore.accounts.find(u => u.username.toLowerCase() === username.toLowerCase());
+            if (!userObj) return;
+
+            userObj.banned = false;
+            userObj.banReason = "";
+            userObj.banDuration = "";
+            userObj.bannedAt = "";
+            userObj.expiresAt = null;
+
+            addAuditEntry(`UNBANNED @${userObj.username}`);
+            updateBanCountBadge();
+            renderAdminRoster();
+            showToast(`Unbanned @${userObj.username}.`, "success");
+        }
+
+        function prefillBanTarget(username) {
+            if (!assertExclusiveAdminAccess("configure bans")) {
+                return;
+            }
+            const input = document.getElementById("ban-username-input");
+            if (input) {
+                input.value = `@${username}`;
+                input.focus();
+            }
+        }
+
+        function handleQuickBanSubmit(event) {
+            event.preventDefault();
+            if (!assertExclusiveAdminAccess("ban users")) {
+                return;
+            }
+            const username = document.getElementById("ban-username-input").value;
+            const duration = document.getElementById("ban-duration-select").value;
+            const reason = document.getElementById("ban-reason-input").value;
+
+            banUserByName(username, duration, reason);
+            document.getElementById("ban-username-input").value = "";
+            document.getElementById("ban-user-select").value = "";
+        }
+
+        function unbanAllUsers() {
+            if (!assertExclusiveAdminAccess("unban users")) {
+                return;
+            }
+            let count = 0;
+            hubStore.accounts.forEach(u => {
+                if (u.banned) {
+                    u.banned = false;
+                    u.banReason = "";
+                    u.banDuration = "";
+                    u.bannedAt = "";
+                    u.expiresAt = null;
+                    count++;
+                }
+            });
+            if (count > 0) {
+                addAuditEntry(`UNBANNED ALL (${count} user${count === 1 ? "" : "s"} restored)`);
+                updateBanCountBadge();
+                renderAdminRoster();
+                showToast(`Unbanned ${count} user${count === 1 ? "" : "s"}.`, "success");
+            } else {
+                showToast("No banned users to restore.", "info");
+            }
+        }
+
+        function clearAuditLog() {
+            if (!assertExclusiveAdminAccess("clear moderation logs")) {
+                return;
+            }
+            hubStore.auditLog = [];
+            saveHubStore();
+            renderAuditLog();
+        }
+
+        function renderAuditLog() {
+            const container = document.getElementById("admin-audit-log");
+            if (!container) return;
+
+            if (hubStore.auditLog.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 text-center py-4">No moderation actions recorded.</p>`;
+                return;
+            }
+
+            container.innerHTML = hubStore.auditLog.map(entry => `
+                <div class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 flex items-start gap-2">
+                    <span class="text-slate-500 shrink-0">[${entry.time}]</span>
+                    <span class="${entry.msg.startsWith('BANNED') ? 'text-rose-400' : entry.msg.startsWith('UNBANNED') ? 'text-emerald-400' : 'text-slate-300'} break-words">${escapeHtml(entry.msg)}</span>
+                </div>
+            `).join("");
+        }
+
+        function renderAdminRoster() {
+            const listEl = document.getElementById("admin-roster-list");
+            const selectEl = document.getElementById("ban-user-select");
+            const searchQuery = (document.getElementById("admin-user-search")?.value || "").trim().toLowerCase();
+
+            // Auto-expire temporary bans if elapsed
+            let expiredChanged = false;
+            hubStore.accounts.forEach(u => {
+                if (u.banned && u.expiresAt && Date.now() >= u.expiresAt) {
+                    u.banned = false;
+                    u.banReason = "";
+                    u.banDuration = "";
+                    u.bannedAt = "";
+                    u.expiresAt = null;
+                    expiredChanged = true;
+                }
+            });
+            if (expiredChanged) {
+                updateBanCountBadge();
+                saveHubStore();
+            }
+
+            const total = hubStore.accounts.length;
+            const bannedCount = hubStore.accounts.filter(u => u.banned).length;
+            const activeCount = total - bannedCount;
+
+            document.getElementById("stat-total-users").textContent = total;
+            document.getElementById("stat-active-users").textContent = activeCount;
+            document.getElementById("stat-banned-users").textContent = bannedCount;
+
+            if (selectEl) {
+                selectEl.innerHTML = `<option value="">-- Choose from directory or type below --</option>` +
+                    hubStore.accounts.map(u => `<option value="@${escapeHtml(u.username)}">@${escapeHtml(u.username)} ${u.banned ? '(BANNED)' : ''}</option>`).join("");
+            }
+
+            const filtered = hubStore.accounts.filter(u => {
+                if (!searchQuery) return true;
+                const statusWord = u.banned ? "banned" : "active allowed";
+                return u.username.toLowerCase().includes(searchQuery) || statusWord.includes(searchQuery) || (u.banReason || "").toLowerCase().includes(searchQuery);
+            });
+
+            if (!listEl) return;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No matching student accounts found.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(user => {
+                const safeUser = escapeHtml(user.username);
+                const xpVal = user.progress?.xp || 0;
+                return `
+                    <div class="p-3.5 sm:px-4 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-900/60 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl ${user.banned ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'} flex items-center justify-center font-extrabold text-sm shrink-0">
+                                ${safeUser.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-bold text-sm text-white truncate">@${safeUser}</span>
+                                    ${user.banned
+                                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-rose-600/25 text-rose-300 border border-rose-500/40">Banned (${escapeHtml(user.banDuration)})</span>`
+                                        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Active</span>`
+                                    }
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+                                    ${user.banned
+                                        ? `Reason: <span class="text-rose-300">${escapeHtml(user.banReason)}</span> • ${escapeHtml(user.bannedAt)}`
+                                        : `Joined ${escapeHtml(user.joinedAt)} • ${xpVal} Otter XP`
+                                    }
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${user.banned
+                                ? `<button onclick="unbanUserByName('${safeUser}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer transition">Unban</button>`
+                                : `
+                                    <button onclick="prefillBanTarget('${safeUser}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer transition" title="Configure custom duration/reason">Options</button>
+                                    <button onclick="banUserByName('${safeUser}', 'Permanent', 'Rule Violation')" class="px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer transition">Ban</button>
+                                `
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function checkCurrentUserBanStatus() {
+            if (!currentSessionUser || currentSessionUser.isAdmin) {
+                hideBanLockoutScreen();
+                return;
+            }
+
+            const acct = hubStore.accounts.find(u => u.username.toLowerCase() === currentSessionUser.username.toLowerCase());
+            if (!acct || !acct.banned) {
+                hideBanLockoutScreen();
+                return;
+            }
+
+            // Check if temporary ban has expired
+            if (acct.expiresAt && Date.now() >= acct.expiresAt) {
+                acct.banned = false;
+                acct.banReason = "";
+                acct.banDuration = "";
+                acct.bannedAt = "";
+                acct.expiresAt = null;
+                saveHubStore();
+                updateBanCountBadge();
+                hideBanLockoutScreen();
+                return;
+            }
+
+            // Pause running study activities and lock screen
+            if (timerRunning) toggleTimer();
+            if (isPlaylistPlaying) togglePlaylistMusic();
+            if (gameActive) toggleOtterGame();
+
+            document.getElementById("lockout-username").textContent = `@${acct.username}`;
+            document.getElementById("lockout-reason").textContent = acct.banReason || "Rule Violation";
+            document.getElementById("lockout-expiry").textContent = acct.banDuration || "Permanent";
+            document.getElementById("lockout-timestamp").textContent = acct.bannedAt || "Just now";
+
+            const lockoutEl = document.getElementById("ban-lockout-screen");
+            lockoutEl.classList.remove("hidden");
+            lockoutEl.classList.add("flex");
+            refreshIcons();
+        }
+
+        function hideBanLockoutScreen() {
+            const lockoutEl = document.getElementById("ban-lockout-screen");
+            if (lockoutEl) {
+                lockoutEl.classList.add("hidden");
+                lockoutEl.classList.remove("flex");
+            }
+        }
+
+        // ------------------------------------------
+        // 3.4 COMPACT POMODORO TIMER & XP ENGINE
+        // ------------------------------------------
+        let timerMode = "focus"; // focus | short | long | custom
+        let customMinutes = 45;
+        let totalSeconds = 25 * 60;
+        let remainingSeconds = totalSeconds;
+        let timerRunning = false;
+        let timerInterval = null;
+        let elapsedFocusSecondsThisSprint = 0;
+
+        function getModeSeconds(mode) {
+            if (mode === "focus") return 25 * 60;
+            if (mode === "short") return 5 * 60;
+            if (mode === "long") return 15 * 60;
+            return Math.max(1, customMinutes) * 60;
+        }
+
+        function formatTimeMMSS(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById("timer-display").textContent = formatTimeMMSS(remainingSeconds);
+        }
+
+        function setTimerMode(mode) {
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                updateStartPauseUI();
+            }
+            timerMode = mode;
+            const selectEl = document.getElementById("tiny-mode-select");
+            if (selectEl && selectEl.value !== mode) {
+                selectEl.value = mode;
+            }
+            totalSeconds = getModeSeconds(mode);
+            remainingSeconds = totalSeconds;
+            elapsedFocusSecondsThisSprint = 0;
+            updateTimerDisplay();
+
+            if (mode === "custom") {
+                document.getElementById("custom-time-panel").classList.remove("hidden");
+            }
+        }
+
+        function toggleCustomTimePanel() {
+            document.getElementById("custom-time-panel").classList.toggle("hidden");
+        }
+
+        function applyCustomMinutes() {
+            const val = parseInt(document.getElementById("custom-minutes-input").value, 10);
+            if (!isNaN(val) && val >= 1 && val <= 180) {
+                customMinutes = val;
+                setTimerMode("custom");
+                document.getElementById("custom-time-panel").classList.add("hidden");
+                showToast(`Custom timer set to ${val} minute${val === 1 ? "" : "s"}.`, "info");
+            }
+        }
+
+        function updateStartPauseUI() {
+            const iconEl = document.getElementById("start-pause-icon");
+            const textEl = document.getElementById("start-pause-text");
+            if (timerRunning) {
+                iconEl.setAttribute("data-lucide", "pause");
+                textEl.textContent = "Pause";
+            } else {
+                iconEl.setAttribute("data-lucide", "play");
+                textEl.textContent = "Start";
+            }
+            refreshIcons();
+        }
+
+        function toggleTimer() {
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                document.getElementById("timer-status-badge").textContent = "Timer paused — Pip is resting";
+            } else {
+                timerRunning = true;
+                document.getElementById("timer-status-badge").textContent = timerMode === "short" || timerMode === "long"
+                    ? "Break time — recharge with Pip!"
+                    : "Focusing together — +10 XP every minute!";
+
+                timerInterval = setInterval(() => {
+                    if (remainingSeconds > 0) {
+                        remainingSeconds--;
+                        updateTimerDisplay();
+
+                        if (timerMode === "focus" || timerMode === "custom") {
+                            elapsedFocusSecondsThisSprint++;
+                            if (elapsedFocusSecondsThisSprint % 60 === 0) {
+                                appState.totalMinutes += 1;
+                                awardXp(10, null);
+                            }
+                        }
+                    } else {
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        updateStartPauseUI();
+                        handleSessionComplete();
+                    }
+                }, 1000);
+            }
+            updateStartPauseUI();
+        }
+
+        function resetTimer() {
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                updateStartPauseUI();
+            }
+            remainingSeconds = totalSeconds;
+            elapsedFocusSecondsThisSprint = 0;
+            updateTimerDisplay();
+            document.getElementById("timer-status-badge").textContent = "Timer reset — ready when you are!";
+        }
+
+        function completeSessionEarly() {
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                updateStartPauseUI();
+            }
+            remainingSeconds = 0;
+            updateTimerDisplay();
+            handleSessionComplete();
+        }
+
+        function handleSessionComplete() {
+            const bonusMinutes = Math.max(1, Math.round(totalSeconds / 60));
+            if (timerMode === "focus" || timerMode === "custom") {
+                appState.totalMinutes += bonusMinutes;
+                awardXp(250, `Sprint complete! Pip gained +250 XP!`);
+            } else {
+                awardXp(25, "Break complete! Ready for another sprint (+25 XP).");
+            }
+            triggerCelebrationConfetti();
+            remainingSeconds = totalSeconds;
+            elapsedFocusSecondsThisSprint = 0;
+            updateTimerDisplay();
+            document.getElementById("timer-status-badge").textContent = "Sprint complete! Start another whenever ready.";
+        }
+
+        // ------------------------------------------
+        // 3.5 OTTER GAMIFICATION, QUOTES & THEMES
+        // ------------------------------------------
+        function getCurrentRank(xp) {
+            let current = RANKS[0];
+            for (const r of RANKS) {
+                if (xp >= r.minXp) current = r;
+            }
+            return current;
+        }
+
+        function getNextRank(xp) {
+            for (const r of RANKS) {
+                if (xp < r.minXp) return r;
+            }
+            return null;
+        }
+
+        function awardXp(amount, toastMessage) {
+            const prevLevel = getCurrentRank(appState.xp).level;
+            appState.xp += amount;
+            const newRank = getCurrentRank(appState.xp);
+
+            updateGamificationUI();
+            saveHubStore();
+
+            if (newRank.level > prevLevel) {
+                triggerCelebrationConfetti();
+                showToast(`Level Up! Pip evolved into Level ${newRank.level}: ${newRank.title}!`, "success");
+            } else if (toastMessage) {
+                showToast(toastMessage, "success");
+            }
+        }
+
+        function updateGamificationUI() {
+            const rank = getCurrentRank(appState.xp);
+            const nextRank = getNextRank(appState.xp);
+
+            document.getElementById("level-badge").textContent = `Level ${rank.level}`;
+            document.getElementById("otter-stage-pill").textContent = rank.stage;
+            document.getElementById("rank-title").textContent = rank.title;
+            document.getElementById("streak-count").textContent = appState.streak;
+            document.getElementById("total-minutes").textContent = appState.totalMinutes;
+            document.getElementById("otter-game-score").textContent = appState.gameScore || 0;
+
+            if (nextRank) {
+                const span = nextRank.minXp - rank.minXp;
+                const progress = appState.xp - rank.minXp;
+                const pct = Math.min(100, Math.max(0, Math.round((progress / span) * 100)));
+                document.getElementById("xp-text").textContent = `${appState.xp} / ${nextRank.minXp} XP`;
+                document.getElementById("xp-progress-bar").style.width = `${pct}%`;
+            } else {
+                document.getElementById("xp-text").textContent = `${appState.xp} XP (MAX)`;
+                document.getElementById("xp-progress-bar").style.width = "100%";
+            }
+
+            // Update Otter SVG Accessories based on Level
+            const scarf = document.getElementById("otter-scarf");
+            const cap = document.getElementById("otter-cap");
+            const crown = document.getElementById("otter-crown");
+            if (scarf) scarf.classList.toggle("hidden", rank.level < 2);
+            if (cap) cap.classList.toggle("hidden", rank.level < 3);
+            if (crown) crown.classList.toggle("hidden", rank.level < 4);
+
+            renderThemeGrid(rank.level);
+        }
+
+        function petOtter() {
+            const avatar = document.getElementById("companion-avatar");
+            avatar.classList.remove("animate-pop");
+            void avatar.offsetWidth;
+            avatar.classList.add("animate-pop");
+            awardXp(2, "Pip squeaks happily! (+2 XP)");
+        }
+
+        function renderQuote() {
+            const q = QUOTES[appState.quoteIndex % QUOTES.length];
+            document.getElementById("quote-text").textContent = `"${q.text}"`;
+            document.getElementById("quote-author").textContent = `— ${q.author}`;
+        }
+
+        function nextQuote() {
+            appState.quoteIndex = (appState.quoteIndex + 1) % QUOTES.length;
+            renderQuote();
+            saveHubStore();
+        }
+
+        function applyTheme(themeId) {
+            if (themeId === "cozy") {
+                document.documentElement.removeAttribute("data-theme");
+            } else {
+                document.documentElement.setAttribute("data-theme", themeId);
+            }
+            appState.theme = themeId;
+            saveHubStore();
+            renderThemeGrid(getCurrentRank(appState.xp).level);
+        }
+
+        function renderThemeGrid(currentLevel) {
+            const grid = document.getElementById("theme-selector-grid");
+            if (!grid) return;
+
+            grid.innerHTML = THEMES.map(t => {
+                const unlocked = currentLevel >= t.unlockLevel;
+                const active = appState.theme === t.id;
+                return `
+                    <button onclick="${unlocked ? `applyTheme('${t.id}')` : `showToast('Reach Otter Level ${t.unlockLevel} to unlock ${t.name}!', 'info')`}"
+                        class="p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 cursor-pointer ${
+                            active
+                                ? 'border-[var(--accent-primary)] accent-soft-bg font-bold'
+                                : unlocked
+                                    ? 'border-[var(--border-color)] sub-surface hover:border-[var(--accent-primary)] font-semibold'
+                                    : 'border-[var(--border-color)] opacity-60'
+                        }">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${t.swatch};"></span>
+                            <span class="text-xs truncate">${t.name}</span>
+                        </div>
+                        <span class="text-[10px] font-bold shrink-0">
+                            ${unlocked ? (active ? 'Active' : 'Use') : `Lvl ${t.unlockLevel}`}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function triggerCelebrationConfetti() {
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 55, spread: 65, origin: { y: 0.7 } });
+            }
+        }
+
+        // ------------------------------------------
+        // 3.6 OTTER RIVER CATCH MINI-GAME
+        // ------------------------------------------
+        let gameActive = false;
+        let gameAnimFrame = null;
+        let otterX = 0.5; // normalized 0..1
+        let fallingItems = [];
+        let keysPressed = {};
+
+        function toggleOtterGame() {
+            const overlay = document.getElementById("otter-game-overlay");
+            const btn = document.getElementById("otter-game-btn");
+
+            if (gameActive) {
+                gameActive = false;
+                if (gameAnimFrame) cancelAnimationFrame(gameAnimFrame);
+                overlay.classList.remove("hidden");
+                btn.textContent = "Play Mini-Game";
+            } else {
+                gameActive = true;
+                overlay.classList.add("hidden");
+                btn.textContent = "Stop Game";
+                resizeOtterCanvas();
+                fallingItems = [];
+                otterGameLoop();
+            }
+        }
+
+        function resizeOtterCanvas() {
+            const canvas = document.getElementById("otter-game-canvas");
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(240, rect.width);
+            canvas.height = Math.max(140, rect.height);
+        }
+
+        function otterGameLoop() {
+            if (!gameActive) return;
+            const canvas = document.getElementById("otter-game-canvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Movement
+            if (keysPressed["ArrowLeft"] || keysPressed["a"] || keysPressed["A"]) otterX = Math.max(0.08, otterX - 0.018);
+            if (keysPressed["ArrowRight"] || keysPressed["d"] || keysPressed["D"]) otterX = Math.min(0.92, otterX + 0.018);
+
+            // Spawn clams/fish
+            if (Math.random() < 0.035) {
+                fallingItems.push({
+                    x: 0.1 + Math.random() * 0.8,
+                    y: -12,
+                    speed: 1.5 + Math.random() * 1.4,
+                    emoji: Math.random() < 0.4 ? "🐚" : "🐟"
+                });
+            }
+
+            // Draw water background
+            ctx.clearRect(0, 0, w, h);
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, "#BAE6FD");
+            grad.addColorStop(1, "#38BDF8");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Draw Otter Player
+            const px = otterX * w;
+            const py = h - 24;
+            ctx.font = "28px serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("🦦", px, py);
+
+            // Update & Draw Falling Items
+            ctx.font = "20px serif";
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+                const item = fallingItems[i];
+                item.y += item.speed;
+                const ix = item.x * w;
+                ctx.fillText(item.emoji, ix, item.y);
+
+                if (Math.abs(ix - px) < 26 && Math.abs(item.y - py) < 22) {
+                    fallingItems.splice(i, 1);
+                    appState.gameScore = (appState.gameScore || 0) + 1;
+                    awardXp(5, null);
+                } else if (item.y > h + 20) {
+                    fallingItems.splice(i, 1);
+                }
+            }
+
+            gameAnimFrame = requestAnimationFrame(otterGameLoop);
+        }
+
+        // ------------------------------------------
+        // 3.7 LOOPING STUDY PLAYLIST & SYNTH ENGINE
+        // ------------------------------------------
+        let currentTrackIndex = 0;
+        let isPlaylistPlaying = false;
+        let trackElapsedSec = 0;
+        let playlistTicker = null;
+        let playlistVolume = 0.7;
+        let playlistAudioCtx = null;
+        let chordStep = 0;
+
+        function renderPlaylistSteps() {
+            const container = document.getElementById("playlist-steps");
+            if (!container) return;
+
+            container.innerHTML = PLAYLIST_TRACKS.map((track, idx) => {
+                const isCurrent = idx === currentTrackIndex;
+                return `
+                    <button onclick="selectTrack(${idx})" class="w-full p-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition cursor-pointer ${
+                        isCurrent
+                            ? 'border-[var(--accent-primary)] accent-soft-bg'
+                            : 'border-[var(--border-color)] sub-surface hover:border-[var(--accent-primary)]'
+                    }">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase ${isCurrent ? 'btn-accent' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}">
+                                ${track.step}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs sm:text-sm font-bold truncate">${track.title}</p>
+                                <p class="text-[11px] text-[var(--text-secondary)] truncate">${track.artist}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-mono font-semibold text-[var(--text-secondary)] shrink-0">
+                            ${formatTimeMMSS(track.durationSec)}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+
+            const activeTrack = PLAYLIST_TRACKS[currentTrackIndex];
+            document.getElementById("playlist-now-playing").textContent = `${isPlaylistPlaying ? 'Playing' : 'Ready'}: ${activeTrack.step} • ${activeTrack.title} — ${activeTrack.artist}`;
+            document.getElementById("track-total-time").textContent = formatTimeMMSS(activeTrack.durationSec);
+            updateTrackProgressUI();
+        }
+
+        function updateTrackProgressUI() {
+            const activeTrack = PLAYLIST_TRACKS[currentTrackIndex];
+            document.getElementById("track-current-time").textContent = formatTimeMMSS(trackElapsedSec);
+            const pct = Math.min(100, Math.round((trackElapsedSec / activeTrack.durationSec) * 100));
+            document.getElementById("track-progress-fill").style.width = `${pct}%`;
+        }
+
+        function playGentleChord() {
+            if (!isPlaylistPlaying) return;
+            try {
+                if (!playlistAudioCtx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    playlistAudioCtx = new AudioCtx();
+                }
+                if (playlistAudioCtx.state === "suspended") {
+                    playlistAudioCtx.resume();
+                }
+                const track = PLAYLIST_TRACKS[currentTrackIndex];
+                const freqs = track.chords[chordStep % track.chords.length];
+                chordStep++;
+
+                const now = playlistAudioCtx.currentTime;
+                freqs.forEach(freq => {
+                    const osc = playlistAudioCtx.createOscillator();
+                    const gain = playlistAudioCtx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    const peakGain = 0.035 * playlistVolume;
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakGain), now + 0.4);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+
+                    osc.connect(gain);
+                    gain.connect(playlistAudioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 3.7);
+                });
+            } catch (e) {}
+        }
+
+        function togglePlaylistMusic() {
+            isPlaylistPlaying = !isPlaylistPlaying;
+
+            const disc = document.getElementById("playlist-disc-icon");
+            const powerText = document.getElementById("playlist-power-text");
+            const miniIcon = document.getElementById("playlist-mini-icon");
+            const miniText = document.getElementById("playlist-mini-text");
+            const headerLabel = document.getElementById("header-music-label");
+
+            if (isPlaylistPlaying) {
+                disc?.classList.add("animate-spin-slow");
+                powerText.textContent = "Turn Music Off";
+                miniIcon.setAttribute("data-lucide", "pause");
+                miniText.textContent = "Pause Loop";
+                if (headerLabel) headerLabel.textContent = "Music: On";
+
+                playGentleChord();
+                playlistTicker = setInterval(() => {
+                    trackElapsedSec++;
+                    if (trackElapsedSec % 4 === 0) {
+                        playGentleChord();
+                    }
+                    const activeTrack = PLAYLIST_TRACKS[currentTrackIndex];
+                    if (trackElapsedSec >= activeTrack.durationSec) {
+                        trackElapsedSec = 0;
+                        currentTrackIndex = (currentTrackIndex + 1) % PLAYLIST_TRACKS.length;
+                        renderPlaylistSteps();
+                    } else {
+                        updateTrackProgressUI();
+                    }
+                }, 1000);
+            } else {
+                disc?.classList.remove("animate-spin-slow");
+                powerText.textContent = "Turn Music On";
+                miniIcon.setAttribute("data-lucide", "play");
+                miniText.textContent = "Play Loop";
+                if (headerLabel) headerLabel.textContent = "Music: Off";
+                if (playlistTicker) clearInterval(playlistTicker);
+            }
+
+            renderPlaylistSteps();
+            refreshIcons();
+        }
+
+        function selectTrack(idx) {
+            currentTrackIndex = idx;
+            trackElapsedSec = 0;
+            chordStep = 0;
+            renderPlaylistSteps();
+            if (isPlaylistPlaying) playGentleChord();
+        }
+
+        function nextTrack() {
+            selectTrack((currentTrackIndex + 1) % PLAYLIST_TRACKS.length);
+        }
+
+        function prevTrack() {
+            selectTrack((currentTrackIndex - 1 + PLAYLIST_TRACKS.length) % PLAYLIST_TRACKS.length);
+        }
+
+        function seekTrack(event) {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+            const activeTrack = PLAYLIST_TRACKS[currentTrackIndex];
+            trackElapsedSec = Math.floor(ratio * activeTrack.durationSec);
+            updateTrackProgressUI();
+        }
+
+        function updatePlaylistVolume(val) {
+            playlistVolume = Math.min(1, Math.max(0, Number(val) / 100));
+        }
+
+        // ------------------------------------------
+        // 3.8 STUDY GOALS CHECKLIST
+        // ------------------------------------------
+        function addTask(event) {
+            event.preventDefault();
+            const input = document.getElementById("new-task-input");
+            const text = input.value.trim();
+            if (!text) return;
+
+            const priorityEl = document.querySelector('input[name="task-priority"]:checked');
+            const priority = priorityEl ? priorityEl.value : "Medium";
+
+            appState.tasks.unshift({
+                id: Date.now(),
+                text,
+                priority,
+                completed: false
+            });
+
+            input.value = "";
+            renderTasks();
+            saveHubStore();
+        }
+
+        function toggleTask(id) {
+            const task = appState.tasks.find(t => t.id === id);
+            if (!task) return;
+            task.completed = !task.completed;
+            renderTasks();
+            saveHubStore();
+
+            if (task.completed) {
+                awardXp(25, "Goal completed! Pip gained +25 XP!");
+            }
+        }
+
+        function deleteTask(id) {
+            appState.tasks = appState.tasks.filter(t => t.id !== id);
+            renderTasks();
+            saveHubStore();
+        }
+
+        function renderTasks() {
+            const listEl = document.getElementById("task-list");
+            const pillEl = document.getElementById("task-progress-pill");
+            if (!listEl || !pillEl) return;
+
+            const completedCount = appState.tasks.filter(t => t.completed).length;
+            pillEl.textContent = `${completedCount} / ${appState.tasks.length} Done`;
+
+            if (appState.tasks.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-[var(--text-secondary)] text-center py-6">No study goals yet. Add one above to earn XP!</p>`;
+                return;
+            }
+
+            const priorityBadge = {
+                High: "bg-rose-500/15 text-rose-600",
+                Medium: "bg-amber-500/15 text-amber-600",
+                Low: "bg-emerald-500/15 text-emerald-600"
+            };
+
+            listEl.innerHTML = appState.tasks.map(task => `
+                <div class="p-3 rounded-2xl sub-surface border border-[var(--border-color)] flex items-center justify-between gap-2.5">
+                    <button onclick="toggleTask(${task.id})" class="flex items-center gap-2.5 flex-1 text-left min-w-0 cursor-pointer">
+                        <span class="w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition ${
+                            task.completed ? 'btn-accent border-transparent animate-pop' : 'border-[var(--border-color)] bg-[var(--bg-secondary)]'
+                        }">
+                            ${task.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                        </span>
+                        <span class="text-xs sm:text-sm font-medium truncate ${task.completed ? 'line-through opacity-55' : ''}">
+                            ${escapeHtml(task.text)}
+                        </span>
+                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${priorityBadge[task.priority] || priorityBadge.Medium}">
+                            ${escapeHtml(task.priority)}
+                        </span>
+                        <button onclick="deleteTask(${task.id})" class="p-1 text-[var(--text-secondary)] hover:text-rose-500 transition cursor-pointer" title="Remove Goal">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+
+            refreshIcons();
+        }
+
+        // ------------------------------------------
+        // 3.9 AMBIENT WEB AUDIO SOUNDSCAPES
+        // ------------------------------------------
+        let ambientCtx = null;
+        let ambientGain = null;
+        let ambientNode = null;
+        let currentSoundscape = "none";
+
+        function toggleSoundscape(mode) {
+            currentSoundscape = mode;
+
+            document.querySelectorAll(".sound-btn").forEach(btn => {
+                btn.classList.remove("border-[var(--accent-primary)]", "accent-soft-bg");
+                btn.classList.add("border-[var(--border-color)]", "sub-surface");
+            });
+            const activeBtn = document.getElementById(`sound-${mode}`);
+            if (activeBtn) {
+                activeBtn.classList.remove("border-[var(--border-color)]", "sub-surface");
+                activeBtn.classList.add("border-[var(--accent-primary)]", "accent-soft-bg");
+            }
+
+            if (ambientNode) {
+                try { ambientNode.stop(); } catch (e) {}
+                ambientNode = null;
+            }
+
+            if (mode === "none") return;
+
+            try {
+                if (!ambientCtx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    ambientCtx = new AudioCtx();
+                    ambientGain = ambientCtx.createGain();
+                    ambientGain.gain.value = parseFloat(document.getElementById("ambient-volume").value || "0.4") * 0.25;
+                    ambientGain.connect(ambientCtx.destination);
+                }
+                if (ambientCtx.state === "suspended") {
+                    ambientCtx.resume();
+                }
+
+                const bufferSize = ambientCtx.sampleRate * 2;
+                const buffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                let lastOut = 0;
+
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    if (mode === "brown") {
+                        data[i] = (lastOut + 0.02 * white) / 1.02;
+                        lastOut = data[i];
+                        data[i] *= 2.5;
+                    } else if (mode === "rain") {
+                        data[i] = white * 0.5;
+                    } else {
+                        data[i] = (lastOut + 0.08 * white) / 1.08;
+                        lastOut = data[i];
+                    }
+                }
+
+                const source = ambientCtx.createBufferSource();
+                source.buffer = buffer;
+                source.loop = true;
+                source.connect(ambientGain);
+                source.start();
+                ambientNode = source;
+            } catch (e) {}
+        }
+
+        function updateAmbientVolume(val) {
+            if (ambientGain && ambientCtx) {
+                ambientGain.gain.setValueAtTime(parseFloat(val) * 0.25, ambientCtx.currentTime);
+            }
+        }
+
+        // ------------------------------------------
+        // 3.10 1-MINUTE BOX BREATHING MODAL
+        // ------------------------------------------
+        let breathingInterval = null;
+        let breathingSecondsLeft = 60;
+
+        function openBreathingModal() {
+            const modal = document.getElementById("breathing-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            refreshIcons();
+        }
+
+        function closeBreathingModal() {
+            if (breathingInterval) {
+                clearInterval(breathingInterval);
+                breathingInterval = null;
+            }
+            const modal = document.getElementById("breathing-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.getElementById("breathing-phase-text").textContent = "Ready";
+            document.getElementById("breathing-timer").textContent = "60s";
+            document.getElementById("breathing-orb").style.transform = "scale(1)";
+        }
+
+        function startBreathingExercise() {
+            if (breathingInterval) clearInterval(breathingInterval);
+            breathingSecondsLeft = 60;
+            const phases = ["Inhale", "Hold", "Exhale", "Hold"];
+            const orb = document.getElementById("breathing-orb");
+            const phaseText = document.getElementById("breathing-phase-text");
+            const timerText = document.getElementById("breathing-timer");
+
+            const updateBreathStep = () => {
+                const elapsed = 60 - breathingSecondsLeft;
+                const phaseIdx = Math.floor(elapsed / 4) % 4;
+                const phase = phases[phaseIdx];
+                phaseText.textContent = phase;
+                timerText.textContent = `${breathingSecondsLeft}s`;
+                orb.style.transform = (phase === "Inhale" || (phase === "Hold" && phaseIdx === 1)) ? "scale(1.38)" : "scale(1)";
+            };
+
+            updateBreathStep();
+            breathingInterval = setInterval(() => {
+                breathingSecondsLeft--;
+                if (breathingSecondsLeft <= 0) {
+                    clearInterval(breathingInterval);
+                    breathingInterval = null;
+                    closeBreathingModal();
+                    awardXp(15, "Calm reset complete! Pip gained +15 XP.");
+                } else {
+                    updateBreathStep();
+                }
+            }, 1000);
+        }
+
+        // ------------------------------------------
+        // 3.11 UTILITIES & WINDOW INITIALIZATION
+        // ------------------------------------------
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+
+            const colors = {
+                success: "bg-emerald-600 text-white border-emerald-500",
+                danger: "bg-rose-600 text-white border-rose-500",
+                info: "bg-slate-900 text-white border-slate-700"
+            };
+
+            const toast = document.createElement("div");
+            toast.className = `px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(8px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        window.addEventListener("keydown", (e) => {
+            keysPressed[e.key] = true;
+        });
+
+        window.addEventListener("keyup", (e) => {
+            keysPressed[e.key] = false;
+        });
+
+        window.addEventListener("resize", () => {
+            if (gameActive) resizeOtterCanvas();
+        });
+
+        window.onload = function () {
+            loadHubStore();
+            renderPlaylistSteps();
+            updateTimerDisplay();
+            refreshIcons();
+
+            const canvas = document.getElementById("otter-game-canvas");
+            if (canvas) {
+                const movePointer = (clientX) => {
+                    const rect = canvas.getBoundingClientRect();
+                    otterX = Math.min(0.92, Math.max(0.08, (clientX - rect.left) / rect.width));
+                };
+                canvas.addEventListener("mousemove", (e) => {
+                    if (gameActive) movePointer(e.clientX);
+                });
+                canvas.addEventListener("click", (e) => {
+                    if (gameActive) movePointer(e.clientX);
+                });
+                canvas.addEventListener("touchstart", (e) => {
+                    if (gameActive && e.touches[0]) {
+                        movePointer(e.touches[0].clientX);
+                    }
+                }, { passive: true });
+                canvas.addEventListener("touchmove", (e) => {
+                    if (gameActive && e.touches[0]) {
+                        movePointer(e.touches[0].clientX);
+                    }
+                }, { passive: true });
+            }
+
+            evaluateEntryGates();
+        };
+    </script>
+</body>
+</html>
